@@ -2,12 +2,13 @@ package org.eclipse.slm.irs.services.shellregistry;
 
 import feign.RetryableException;
 import org.eclipse.digitaltwin.aas4j.v3.model.AssetAdministrationShellDescriptor;
-import org.eclipse.slm.aas.model.shellregistry.exceptions.ShellDescriptorNotFoundException;
 import org.eclipse.slm.irs.clients.aas.ShellRegistryClientFactory;
 import org.eclipse.slm.irs.config.AasServersConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 @Component
 public class AggregatedShellRegistryService implements ShellRegistryService {
@@ -25,7 +26,7 @@ public class AggregatedShellRegistryService implements ShellRegistryService {
     }
 
     @Override
-    public AssetAdministrationShellDescriptor getShellDescriptorById(String aasId) throws ShellDescriptorNotFoundException {
+    public Optional<AssetAdministrationShellDescriptor> findShellDescriptorById(String aasId) {
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var shellRegistryClient = shellRegistryClientFactory.create(aasServerConfig);
@@ -35,7 +36,7 @@ public class AggregatedShellRegistryService implements ShellRegistryService {
                     if (aasDescriptor.get().getId() == null) {
                         continue;
                     }
-                    return aasDescriptor.get();
+                    return aasDescriptor;
                 }
             }
             catch (RetryableException e) {
@@ -47,6 +48,6 @@ public class AggregatedShellRegistryService implements ShellRegistryService {
             }
         }
 
-        throw new ShellDescriptorNotFoundException(aasId);
+        return Optional.empty();
     }
 }

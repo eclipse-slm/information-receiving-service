@@ -1,8 +1,8 @@
 package org.eclipse.slm.irs.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,8 +29,9 @@ public class ConfigLoader {
         if (appConfigEnv != null && !appConfigEnv.isEmpty()) {
             // Load config from environment variable 'APP_CONFIG'
             try {
-                var jsonMapper = new ObjectMapper();
-                jsonMapper.setPropertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE);
+                var jsonMapper = JsonMapper.builder()
+                        .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+                        .build();
                 var appConfig = jsonMapper.readValue(appConfigEnv, AasServersConfig.class);
                 return appConfig;
             } catch (Exception e) {
@@ -39,8 +40,9 @@ public class ConfigLoader {
             }
         } else {
             // Load config from YAML
-            var yamlMapper = new ObjectMapper(new YAMLFactory());
-            yamlMapper.setPropertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE);
+            var yamlMapper = YAMLMapper.builder()
+                    .propertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE)
+                    .build();
 
             File externalFile = new File(this.configFilePath);
             if (externalFile.exists()) {

@@ -1,7 +1,6 @@
 package org.eclipse.slm.irs.services;
 
-import org.eclipse.slm.aas.model.shellrepository.exceptions.ShellNotFoundException;
-import org.eclipse.slm.aas.model.submodelrepository.exceptions.SubmodelNotFoundException;
+import org.eclipse.slm.aas.core.query.AasQuery;
 import org.eclipse.slm.irs.clients.aas.ShellRepositoryClientFactory;
 import org.eclipse.slm.irs.clients.aas.SubmodelRepositoryClientFactory;
 import org.eclipse.slm.irs.services.shellrepository.AggregatedShellRepositoryService;
@@ -12,12 +11,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.eclipse.slm.irs.testsupport.StubAasServer.configOf;
 import static org.eclipse.slm.irs.testsupport.StubAasServer.encode;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AggregatedRepositoryServicesTest {
@@ -27,6 +24,8 @@ class AggregatedRepositoryServicesTest {
     private static final String SHELL_JSON = "{\"modelType\":\"AssetAdministrationShell\",\"id\":\"" + SHELL_ID
             + "\",\"idShort\":\"s\",\"assetInformation\":{\"assetKind\":\"Instance\"}}";
     private static final String SUBMODEL_JSON = "{\"modelType\":\"Submodel\",\"id\":\"" + SUBMODEL_ID + "\",\"idShort\":\"sm\"}";
+
+    private static final AasQuery QUERY = AasQuery.parse("{\"$condition\":{\"$eq\":[{\"$field\":\"$sm#idShort\"},{\"$strVal\":\"sm\"}]}}");
 
     private StubAasServer first;
     private StubAasServer second;
@@ -59,7 +58,7 @@ class AggregatedRepositoryServicesTest {
     void shellIsTakenFromTheFirstServerThatHasIt() {
         second.get("/shells/" + encode(SHELL_ID), SHELL_JSON);
 
-        var shell = shellService().getShellById(SHELL_ID);
+        var shell = shellService().findShellById(SHELL_ID).orElseThrow();
 
         assertEquals(SHELL_ID, shell.getId());
         assertEquals(List.of("GET /shells/" + encode(SHELL_ID)), first.requests());
@@ -70,7 +69,7 @@ class AggregatedRepositoryServicesTest {
         first.on("GET", "/shells/" + encode(SHELL_ID), 500, "{\"messages\":[{\"messageType\":\"Exception\",\"text\":\"boom\"}]}");
         second.get("/shells/" + encode(SHELL_ID), SHELL_JSON);
 
-        assertEquals(SHELL_ID, shellService().getShellById(SHELL_ID).getId());
+        assertEquals(SHELL_ID, shellService().findShellById(SHELL_ID).orElseThrow().getId());
     }
 
     @Test
@@ -78,24 +77,24 @@ class AggregatedRepositoryServicesTest {
         first.close();
         second.get("/shells/" + encode(SHELL_ID), SHELL_JSON);
 
-        assertEquals(SHELL_ID, shellService().getShellById(SHELL_ID).getId());
+        assertEquals(SHELL_ID, shellService().findShellById(SHELL_ID).orElseThrow().getId());
     }
 
     @Test
     void unknownShellIsNotFound() {
-        assertThrows(ShellNotFoundException.class, () -> shellService().getShellById(SHELL_ID));
+        assertTrue(shellService().findShellById(SHELL_ID).isEmpty());
     }
 
     @Test
     void submodelIsTakenFromTheFirstServerThatHasIt() {
         second.get("/submodels/" + encode(SUBMODEL_ID), SUBMODEL_JSON);
 
-        assertEquals(SUBMODEL_ID, submodelService("V3_0").getSubmodelById(SUBMODEL_ID).getId());
+        assertEquals(SUBMODEL_ID, submodelService("V3_0").findSubmodelById(SUBMODEL_ID).orElseThrow().getId());
     }
 
     @Test
     void unknownSubmodelIsNotFound() {
-        assertThrows(SubmodelNotFoundException.class, () -> submodelService("V3_0").getSubmodelById(SUBMODEL_ID));
+        assertTrue(submodelService("V3_0").findSubmodelById(SUBMODEL_ID).isEmpty());
     }
 
     @Test
@@ -104,11 +103,11 @@ class AggregatedRepositoryServicesTest {
         second.on("POST", "/query/submodels", 200,
                 "{\"paging_metadata\":{\"cursor\":\"next\"},\"result\":[" + SUBMODEL_JSON + "]}");
 
-        var result = submodelService("V3_1").querySubmodels(10, null, Map.of("$condition", Map.of("$eq", List.of())));
+        var result = submodelService("V3_1").querySubmodels(10, null, QUERY).orElseThrow();
 
-        assertEquals(1, result.getResult().size());
-        assertEquals(SUBMODEL_ID, result.getResult().get(0).getId());
-        assertEquals("next", result.getPagingMetadata().getCursor());
+        assertEquals(1, result.items().size());
+        assertEquals(SUBMODEL_ID, result.items().get(0).getId());
+        assertEquals("next", result.nextCursor().orElseThrow());
         assertTrue(first.requests().get(0).startsWith("POST /query/submodels?limit=10"));
     }
 
@@ -116,8 +115,7 @@ class AggregatedRepositoryServicesTest {
     void queryIsNotSentToServersConfiguredWithApiV3_0() {
         first.on("POST", "/query/submodels", 200, "{\"result\":[" + SUBMODEL_JSON + "]}");
 
-        assertThrows(SubmodelNotFoundException.class,
-                () -> submodelService("V3_0").querySubmodels(10, null, Map.of("$condition", Map.of())));
+        assertTrue(submodelService("V3_0").querySubmodels(10, null, QUERY).isEmpty());
         assertTrue(first.requests().isEmpty());
     }
 }

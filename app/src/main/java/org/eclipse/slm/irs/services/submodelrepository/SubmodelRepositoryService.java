@@ -1,14 +1,18 @@
 package org.eclipse.slm.irs.services.submodelrepository;
 
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
-import org.eclipse.slm.aas.model.submodelrepository.exceptions.SubmodelNotFoundException;
-import org.eclipse.slm.aas.model.submodelrepository.responses.SubmodelQueryResult;
+import org.eclipse.slm.aas.core.query.AasQuery;
+import org.eclipse.slm.aas.core.query.QueryPage;
 
-import java.util.Map;
+import java.util.Optional;
 
 public interface SubmodelRepositoryService {
 
-    Submodel getSubmodelById(String submodelId) throws SubmodelNotFoundException;
+    /** The submodel of the first configured AAS server that has it. */
+    Optional<Submodel> findSubmodelById(String submodelId);
 
-    SubmodelQueryResult querySubmodels(Integer limit, String base64UrlEncodedCursor, Map<String, Object> query);
+    /**
+     * The result of the first configured AAS server that supports the query (API V3.1 or later), or empty if none does.
+     */
+    Optional<QueryPage<Submodel>> querySubmodels(Integer limit, String base64UrlEncodedCursor, AasQuery query);
 }

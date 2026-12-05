@@ -1,10 +1,12 @@
 package org.eclipse.slm.irs.services.shellrepository;
 
 import org.eclipse.digitaltwin.aas4j.v3.model.AssetAdministrationShell;
-import org.eclipse.slm.aas.model.shellrepository.exceptions.ShellNotFoundException;
+
+import java.util.Optional;
 
 public interface ShellRepositoryService {
 
-    AssetAdministrationShell getShellById(String aasId) throws ShellNotFoundException;
+    /** The shell of the first configured AAS server that has it. */
+    Optional<AssetAdministrationShell> findShellById(String aasId);
 
 }

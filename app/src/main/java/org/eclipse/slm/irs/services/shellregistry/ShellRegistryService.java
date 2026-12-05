@@ -1,10 +1,12 @@
 package org.eclipse.slm.irs.services.shellregistry;
 
 import org.eclipse.digitaltwin.aas4j.v3.model.AssetAdministrationShellDescriptor;
-import org.eclipse.slm.aas.model.shellregistry.exceptions.ShellDescriptorNotFoundException;
+
+import java.util.Optional;
 
 public interface ShellRegistryService {
 
-    AssetAdministrationShellDescriptor getShellDescriptorById(String aasId) throws ShellDescriptorNotFoundException;
+    /** The descriptor of the first configured AAS registry that has it. */
+    Optional<AssetAdministrationShellDescriptor> findShellDescriptorById(String aasId);
 
 }

@@ -22,7 +22,7 @@
         <!-- Spring !-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -49,7 +49,7 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- OpenAPI !-->
@@ -82,17 +82,18 @@
             <groupId>org.eclipse.slm</groupId>
             <artifactId>aas.clients.submodel-repository</artifactId>
         </dependency>
-        <!-- Interim: the controllers still extend the BaSyx based API classes of aas.repositories 1.0.0-SNAPSHOT and
-             use aas.model 1.0.0-SNAPSHOT; both are replaced by aas.server.* in the next step. -->
         <dependency>
             <groupId>org.eclipse.slm</groupId>
-            <artifactId>aas.model</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <artifactId>aas.server.spring</artifactId>
+        </dependency>
+        <!-- Jackson 3: reading config.yml and APP_CONFIG -->
+        <dependency>
+            <groupId>tools.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-yaml</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.eclipse.slm</groupId>
-            <artifactId>aas.repositories</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
         </dependency>
     </dependencies>
 
