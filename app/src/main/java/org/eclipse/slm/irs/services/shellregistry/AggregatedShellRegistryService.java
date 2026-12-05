@@ -1,5 +1,6 @@
 package org.eclipse.slm.irs.services.shellregistry;
 
+import feign.RetryableException;
 import org.eclipse.digitaltwin.aas4j.v3.model.AssetAdministrationShellDescriptor;
 import org.eclipse.slm.aas.model.shellregistry.exceptions.ShellDescriptorNotFoundException;
 import org.eclipse.slm.irs.clients.aas.ShellRegistryClientFactory;
@@ -28,7 +29,7 @@ public class AggregatedShellRegistryService implements ShellRegistryService {
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var shellRegistryClient = shellRegistryClientFactory.create(aasServerConfig);
-                var aasDescriptor = shellRegistryClient.getAasDescriptor(aasId);
+                var aasDescriptor = shellRegistryClient.findShellDescriptor(aasId);
 
                 if (aasDescriptor.isPresent()) {
                     if (aasDescriptor.get().getId() == null) {
@@ -37,14 +38,12 @@ public class AggregatedShellRegistryService implements ShellRegistryService {
                     return aasDescriptor.get();
                 }
             }
+            catch (RetryableException e) {
+                LOG.error("Connection to AAS server '{}' failed or timed out: {}", aasServerConfig.getName(), e.getMessage());
+            }
             catch (Exception e) {
-                if (e.getMessage().contains("timed out")) {
-                    LOG.error("Connection to AAS server '{}' timed out", aasServerConfig.getName());
-                }
-                else {
-                    LOG.error("Error while getting AAS Descriptor with id {} from AAS server {}: {}", aasId, aasServerConfig.getUrl(), e.getMessage());
-                    LOG.error("Stacktrace: ", e);
-                }
+                LOG.error("Error while getting AAS Descriptor with id {} from AAS server {}: {}", aasId, aasServerConfig.getUrl(), e.getMessage());
+                LOG.error("Stacktrace: ", e);
             }
         }
 

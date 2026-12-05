@@ -1,7 +1,9 @@
 package org.eclipse.slm.irs.services.shellrepository;
 
 import org.eclipse.digitaltwin.aas4j.v3.model.AssetAdministrationShell;
-import org.eclipse.slm.aas.clients.base.FeignResponseException;
+import feign.RetryableException;
+import org.eclipse.slm.aas.clients.core.error.AasClientException;
+import org.eclipse.slm.aas.clients.core.error.UnauthorizedException;
 import org.eclipse.slm.aas.model.shellrepository.exceptions.ShellNotFoundException;
 import org.eclipse.slm.irs.clients.aas.ShellRepositoryClientFactory;
 import org.eclipse.slm.irs.config.AasServersConfig;
@@ -31,7 +33,7 @@ public class AggregatedShellRepositoryService implements ShellRepositoryService 
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var shellRepositoryClient = shellRepositoryClientFactory.create(aasServerConfig);
-                var aas = shellRepositoryClient.getAas(aasId);
+                var aas = shellRepositoryClient.findShell(aasId);
 
                 if (aas.isPresent()) {
                     if (aas.get().getId() == null) {
@@ -40,21 +42,17 @@ public class AggregatedShellRepositoryService implements ShellRepositoryService 
                     return aas.get();
                 }
             }
+            catch (UnauthorizedException e) {
+                LOG.error("Failed to authenticate at AAS server '{}'", aasServerConfig.getName());
+            }
+            catch (AasClientException e) {
+                LOG.error("Failed to get AAS with id '{}' from AAS server '{}': {}", aasId, aasServerConfig.getName(), e.getMessage(), e);
+            }
+            catch (RetryableException e) {
+                LOG.error("Connection to AAS server '{}' failed or timed out: {}", aasServerConfig.getName(), e.getMessage());
+            }
             catch (Exception e) {
-                if (e instanceof FeignResponseException) {
-                    var fe = (FeignResponseException) e;
-                    if (fe.getStatusCode() == 401) {
-                        LOG.error("Failed to authenticate at AAS server '{}'", aasServerConfig.getName());
-                    } else {
-                        LOG.error("Failed to get AAS with id '{}' from AAS server '{}': {}", aasId, aasServerConfig.getName(), fe.getMessage(), fe);
-                    }
-                }
-                else if (e.getMessage() != null && e.getMessage().contains("timed out")) {
-                    LOG.error("Connection to AAS server '{}' timed out", aasServerConfig.getName());
-                }
-                else {
-                    LOG.error("Failed to get AAS with id '{}' from AAS server '{}': {}", aasId, aasServerConfig.getName(), e.getMessage(), e);
-                }
+                LOG.error("Failed to get AAS with id '{}' from AAS server '{}': {}", aasId, aasServerConfig.getName(), e.getMessage(), e);
             }
         }
 
