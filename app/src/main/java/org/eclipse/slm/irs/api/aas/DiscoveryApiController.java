@@ -1,23 +1,35 @@
 package org.eclipse.slm.irs.api.aas;
 
 import io.swagger.v3.oas.annotations.Hidden;
-import org.eclipse.digitaltwin.aas4j.v3.model.SpecificAssetId;
-import org.eclipse.slm.aas.model.discovery.AssetLink;
-import org.eclipse.slm.aas.model.discovery.respones.GetAasIdsByAssetLinkResults;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.eclipse.slm.irs.exceptions.MethodNotImplementedException;
 import org.eclipse.slm.irs.exceptions.MethodNotSupportedException;
 import org.eclipse.slm.irs.services.discovery.DiscoveryService;
 import org.eclipse.slm.irs.utils.Base64Util;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Basic Discovery API: the shell ids the configured AAS servers know for an asset id.
+ */
 @RestController
-public class DiscoveryApiController implements LookupApi {
+@Tag(name = "Asset Administration Shell Basic Discovery API")
+public class DiscoveryApiController {
 
     private final DiscoveryService discoveryService;
 
@@ -25,8 +37,16 @@ public class DiscoveryApiController implements LookupApi {
         this.discoveryService = discoveryService;
     }
 
-    @Override
-    public ResponseEntity<GetAasIdsByAssetLinkResults> getAllAssetAdministrationShellIdsByAssetLink(List<String> assetIds, Integer limit, String cursor) {
+    @Operation(summary = "Returns a list of Asset Administration Shell IDs linked to specific asset identifiers or the global asset ID")
+    @GetMapping(value = "/lookup/shells", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> getAllAssetAdministrationShellIdsByAssetLink(
+            @Parameter(in = ParameterIn.QUERY, required = true,
+                    description = "A list of asset ids. Each asset id is the Base64 encoded global asset id.")
+            @RequestParam(value = "assetIds") List<String> assetIds,
+            @Parameter(in = ParameterIn.QUERY, description = "The maximum number of elements in the response array (ignored)", schema = @Schema(minimum = "1"))
+            @RequestParam(value = "limit", required = false) Integer limit,
+            @Parameter(in = ParameterIn.QUERY, description = "A server-generated cursor (ignored)")
+            @RequestParam(value = "cursor", required = false) String cursor) {
         validateAssetIds(assetIds);
 
         var allAasIds = new ArrayList<String>();
@@ -36,9 +56,7 @@ public class DiscoveryApiController implements LookupApi {
             allAasIds.addAll(aasIds);
         }
 
-        var response = new GetAasIdsByAssetLinkResults();
-        response.setResult(allAasIds);
-        return ResponseEntity.ok(response);
+        return AasResponses.pagedResult(allAasIds, null);
     }
 
     private void validateAssetIds(List<String> assetIds) {
@@ -58,30 +76,18 @@ public class DiscoveryApiController implements LookupApi {
         }
     }
 
-    @Override
-    public ResponseEntity<GetAasIdsByAssetLinkResults> searchAllAssetAdministrationShellIdsByAssetLink(Integer limit, String cursor, List<AssetLink> assetLinks) {
+    @Operation(summary = "Returns a list of Asset Administration Shell IDs linked to specific asset identifiers or the global asset ID (not implemented)")
+    @PostMapping(value = "/lookup/shellsByAssetLink", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> searchAllAssetAdministrationShellIdsByAssetLink() {
         throw new MethodNotImplementedException();
     }
 
-
     //region Hidden Methods | Not relevant for IRS
     @Hidden
-    @Override
-    public ResponseEntity<List<SpecificAssetId>> getAllAssetLinksById(String aasIdentifier) {
+    @RequestMapping(value = "/lookup/shells/{aasIdentifier}",
+            method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE})
+    public ResponseEntity<Void> assetLinksOfShellNotSupported() {
         throw new MethodNotSupportedException();
     }
-
-    @Hidden
-    @Override
-    public ResponseEntity<Void> deleteAllAssetLinksById(String aasIdentifier) {
-        throw new MethodNotSupportedException();
-    }
-
-    @Hidden
-    @Override
-    public ResponseEntity<List<SpecificAssetId>> postAllAssetLinksById(String aasIdentifier, List<SpecificAssetId> body) {
-        throw new MethodNotSupportedException();
-    }
-
     //endregion Hidden Methods | Not relevant for IRS
 }

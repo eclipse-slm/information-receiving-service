@@ -1,7 +1,5 @@
 package org.eclipse.slm.irs.services;
 
-import org.eclipse.slm.aas.model.shellregistry.exceptions.ShellDescriptorNotFoundException;
-import org.eclipse.slm.aas.model.submodelregistry.exceptions.SubmodelDescriptorNotFoundException;
 import org.eclipse.slm.irs.clients.aas.ShellRegistryClientFactory;
 import org.eclipse.slm.irs.clients.aas.SubmodelRegistryClientFactory;
 import org.eclipse.slm.irs.config.AasServersConfig;
@@ -15,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import static org.eclipse.slm.irs.testsupport.StubAasServer.configOf;
 import static org.eclipse.slm.irs.testsupport.StubAasServer.encode;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AggregatedRegistryServicesTest {
 
@@ -45,7 +43,7 @@ class AggregatedRegistryServicesTest {
 
         var service = new AggregatedShellRegistryService(config, new ShellRegistryClientFactory());
 
-        assertEquals(SHELL_ID, service.getShellDescriptorById(SHELL_ID).getId());
+        assertEquals(SHELL_ID, service.findShellDescriptorById(SHELL_ID).orElseThrow().getId());
     }
 
     @Test
@@ -55,14 +53,14 @@ class AggregatedRegistryServicesTest {
 
         var service = new AggregatedShellRegistryService(config, new ShellRegistryClientFactory());
 
-        assertEquals(SHELL_ID, service.getShellDescriptorById(SHELL_ID).getId());
+        assertEquals(SHELL_ID, service.findShellDescriptorById(SHELL_ID).orElseThrow().getId());
     }
 
     @Test
     void unknownShellDescriptorIsNotFound() {
         var service = new AggregatedShellRegistryService(config, new ShellRegistryClientFactory());
 
-        assertThrows(ShellDescriptorNotFoundException.class, () -> service.getShellDescriptorById(SHELL_ID));
+        assertTrue(service.findShellDescriptorById(SHELL_ID).isEmpty());
     }
 
     @Test
@@ -71,13 +69,13 @@ class AggregatedRegistryServicesTest {
 
         var service = new AggregatedSubmodelRegistryService(config, new SubmodelRegistryClientFactory());
 
-        assertEquals(SUBMODEL_ID, service.getSubmodelDescriptorById(SUBMODEL_ID).getId());
+        assertEquals(SUBMODEL_ID, service.findSubmodelDescriptorById(SUBMODEL_ID).orElseThrow().getId());
     }
 
     @Test
     void unknownSubmodelDescriptorIsNotFound() {
         var service = new AggregatedSubmodelRegistryService(config, new SubmodelRegistryClientFactory());
 
-        assertThrows(SubmodelDescriptorNotFoundException.class, () -> service.getSubmodelDescriptorById(SUBMODEL_ID));
+        assertTrue(service.findSubmodelDescriptorById(SUBMODEL_ID).isEmpty());
     }
 }

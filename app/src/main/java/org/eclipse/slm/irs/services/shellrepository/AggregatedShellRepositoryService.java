@@ -4,12 +4,13 @@ import org.eclipse.digitaltwin.aas4j.v3.model.AssetAdministrationShell;
 import feign.RetryableException;
 import org.eclipse.slm.aas.clients.core.error.AasClientException;
 import org.eclipse.slm.aas.clients.core.error.UnauthorizedException;
-import org.eclipse.slm.aas.model.shellrepository.exceptions.ShellNotFoundException;
 import org.eclipse.slm.irs.clients.aas.ShellRepositoryClientFactory;
 import org.eclipse.slm.irs.config.AasServersConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 @Component
 public class AggregatedShellRepositoryService implements ShellRepositoryService {
@@ -28,7 +29,7 @@ public class AggregatedShellRepositoryService implements ShellRepositoryService 
     }
 
     @Override
-    public AssetAdministrationShell getShellById(String aasId) throws ShellNotFoundException {
+    public Optional<AssetAdministrationShell> findShellById(String aasId) {
 
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
@@ -39,7 +40,7 @@ public class AggregatedShellRepositoryService implements ShellRepositoryService 
                     if (aas.get().getId() == null) {
                         continue;
                     }
-                    return aas.get();
+                    return aas;
                 }
             }
             catch (UnauthorizedException e) {
@@ -56,6 +57,6 @@ public class AggregatedShellRepositoryService implements ShellRepositoryService 
             }
         }
 
-        throw new ShellNotFoundException(aasId);
+        return Optional.empty();
     }
 }

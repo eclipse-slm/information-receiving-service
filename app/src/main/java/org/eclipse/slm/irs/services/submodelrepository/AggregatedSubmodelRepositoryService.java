@@ -3,20 +3,16 @@ package org.eclipse.slm.irs.services.submodelrepository;
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
 import org.eclipse.slm.aas.clients.core.error.BadRequestException;
 import org.eclipse.slm.aas.clients.core.profile.OperationNotSupportedByProfileException;
-import org.eclipse.slm.aas.core.json.AasJson;
 import org.eclipse.slm.aas.core.paging.PageRequest;
 import org.eclipse.slm.aas.core.query.AasQuery;
-import org.eclipse.slm.aas.model.shellrepository.exceptions.ShellNotFoundException;
-import org.eclipse.slm.aas.model.shared.PagedResultPagingMetadata;
-import org.eclipse.slm.aas.model.submodelrepository.exceptions.SubmodelNotFoundException;
-import org.eclipse.slm.aas.model.submodelrepository.responses.SubmodelQueryResult;
+import org.eclipse.slm.aas.core.query.QueryPage;
 import org.eclipse.slm.irs.clients.aas.SubmodelRepositoryClientFactory;
 import org.eclipse.slm.irs.config.AasServersConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import java.util.Map;
+import java.util.Optional;
 
 @Component
 public class AggregatedSubmodelRepositoryService implements SubmodelRepositoryService {
@@ -34,7 +30,7 @@ public class AggregatedSubmodelRepositoryService implements SubmodelRepositorySe
     }
 
     @Override
-    public Submodel getSubmodelById(String submodelId) throws ShellNotFoundException {
+    public Optional<Submodel> findSubmodelById(String submodelId) {
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var submodelRepositoryClient = submodelRepositoryClientFactory.create(aasServerConfig);
@@ -44,7 +40,7 @@ public class AggregatedSubmodelRepositoryService implements SubmodelRepositorySe
                     if (submodel.get().getId() == null) {
                         continue;
                     }
-                    return submodel.get();
+                    return submodel;
                 }
             }
             catch (Exception e) {
@@ -52,23 +48,17 @@ public class AggregatedSubmodelRepositoryService implements SubmodelRepositorySe
             }
         }
 
-        throw SubmodelNotFoundException.forSubmodelId(submodelId);
+        return Optional.empty();
     }
 
     @Override
-    public SubmodelQueryResult querySubmodels(Integer limit, String base64UrlEncodedCursor, Map<String, Object> query) {
-        var aasQuery = AasQuery.of(AasJson.mapper().valueToTree(query));
+    public Optional<QueryPage<Submodel>> querySubmodels(Integer limit, String base64UrlEncodedCursor, AasQuery query) {
         var pageRequest = (limit == null ? PageRequest.unpaged() : PageRequest.of(limit)).withCursor(base64UrlEncodedCursor);
 
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var submodelRepositoryClient = submodelRepositoryClientFactory.create(aasServerConfig);
-                var page = submodelRepositoryClient.querySubmodels(aasQuery, pageRequest);
-
-                var result = new SubmodelQueryResult();
-                result.setResult(page.items());
-                result.setPagingMetadata(new PagedResultPagingMetadata().cursor(page.nextCursor().orElse(null)));
-                return result;
+                return Optional.of(submodelRepositoryClient.querySubmodels(query, pageRequest));
             }
             catch (OperationNotSupportedByProfileException e) {
                 LOG.debug("AAS server {} is used with an API version without query support: {}", aasServerConfig.getUrl(), e.getMessage());
@@ -81,6 +71,6 @@ public class AggregatedSubmodelRepositoryService implements SubmodelRepositorySe
             }
         }
 
-        throw new SubmodelNotFoundException("Queried submodels could not be found!");
+        return Optional.empty();
     }
 }

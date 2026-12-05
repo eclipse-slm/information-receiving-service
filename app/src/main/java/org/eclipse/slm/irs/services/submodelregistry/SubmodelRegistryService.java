@@ -1,10 +1,12 @@
 package org.eclipse.slm.irs.services.submodelregistry;
 
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelDescriptor;
-import org.eclipse.slm.aas.model.submodelregistry.exceptions.SubmodelDescriptorNotFoundException;
+
+import java.util.Optional;
 
 public interface SubmodelRegistryService {
 
-    SubmodelDescriptor getSubmodelDescriptorById(String submodelId) throws SubmodelDescriptorNotFoundException;
+    /** The descriptor of the first configured submodel registry that has it. */
+    Optional<SubmodelDescriptor> findSubmodelDescriptorById(String submodelId);
 
 }

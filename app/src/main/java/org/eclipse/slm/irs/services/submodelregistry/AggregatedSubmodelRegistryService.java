@@ -3,12 +3,13 @@ package org.eclipse.slm.irs.services.submodelregistry;
 import feign.RetryableException;
 import feign.codec.DecodeException;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelDescriptor;
-import org.eclipse.slm.aas.model.submodelregistry.exceptions.SubmodelDescriptorNotFoundException;
 import org.eclipse.slm.irs.clients.aas.SubmodelRegistryClientFactory;
 import org.eclipse.slm.irs.config.AasServersConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 @Component
 public class AggregatedSubmodelRegistryService implements SubmodelRegistryService {
@@ -26,7 +27,7 @@ public class AggregatedSubmodelRegistryService implements SubmodelRegistryServic
     }
 
     @Override
-    public SubmodelDescriptor getSubmodelDescriptorById(String submodelId) throws SubmodelDescriptorNotFoundException {
+    public Optional<SubmodelDescriptor> findSubmodelDescriptorById(String submodelId) {
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var registryClient = submodelRegistryClientFactory.create(aasServerConfig);
@@ -36,7 +37,7 @@ public class AggregatedSubmodelRegistryService implements SubmodelRegistryServic
                     if (submodelDescriptor.get().getId() == null) {
                         continue;
                     }
-                    return submodelDescriptor.get();
+                    return submodelDescriptor;
                 }
             }
             catch (DecodeException e) {
@@ -51,6 +52,6 @@ public class AggregatedSubmodelRegistryService implements SubmodelRegistryServic
             }
         }
 
-        throw new SubmodelDescriptorNotFoundException(submodelId);
+        return Optional.empty();
     }
 }
