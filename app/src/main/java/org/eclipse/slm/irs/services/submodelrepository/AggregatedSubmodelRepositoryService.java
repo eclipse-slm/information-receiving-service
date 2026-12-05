@@ -1,8 +1,13 @@
 package org.eclipse.slm.irs.services.submodelrepository;
 
 import org.eclipse.digitaltwin.aas4j.v3.model.Submodel;
-import org.eclipse.slm.aas.clients.base.FeignResponseException;
+import org.eclipse.slm.aas.clients.core.error.BadRequestException;
+import org.eclipse.slm.aas.clients.core.profile.OperationNotSupportedByProfileException;
+import org.eclipse.slm.aas.core.json.AasJson;
+import org.eclipse.slm.aas.core.paging.PageRequest;
+import org.eclipse.slm.aas.core.query.AasQuery;
 import org.eclipse.slm.aas.model.shellrepository.exceptions.ShellNotFoundException;
+import org.eclipse.slm.aas.model.shared.PagedResultPagingMetadata;
 import org.eclipse.slm.aas.model.submodelrepository.exceptions.SubmodelNotFoundException;
 import org.eclipse.slm.aas.model.submodelrepository.responses.SubmodelQueryResult;
 import org.eclipse.slm.irs.clients.aas.SubmodelRepositoryClientFactory;
@@ -33,7 +38,7 @@ public class AggregatedSubmodelRepositoryService implements SubmodelRepositorySe
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var submodelRepositoryClient = submodelRepositoryClientFactory.create(aasServerConfig);
-                var submodel = submodelRepositoryClient.getSubmodel(submodelId);
+                var submodel = submodelRepositoryClient.findSubmodel(submodelId);
 
                 if (submodel.isPresent()) {
                     if (submodel.get().getId() == null) {
@@ -52,20 +57,26 @@ public class AggregatedSubmodelRepositoryService implements SubmodelRepositorySe
 
     @Override
     public SubmodelQueryResult querySubmodels(Integer limit, String base64UrlEncodedCursor, Map<String, Object> query) {
+        var aasQuery = AasQuery.of(AasJson.mapper().valueToTree(query));
+        var pageRequest = (limit == null ? PageRequest.unpaged() : PageRequest.of(limit)).withCursor(base64UrlEncodedCursor);
+
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var submodelRepositoryClient = submodelRepositoryClientFactory.create(aasServerConfig);
-                var result = submodelRepositoryClient.querySubmodel(limit, base64UrlEncodedCursor, query);
+                var page = submodelRepositoryClient.querySubmodels(aasQuery, pageRequest);
 
+                var result = new SubmodelQueryResult();
+                result.setResult(page.items());
+                result.setPagingMetadata(new PagedResultPagingMetadata().cursor(page.nextCursor().orElse(null)));
                 return result;
             }
+            catch (OperationNotSupportedByProfileException e) {
+                LOG.debug("AAS server {} is used with an API version without query support: {}", aasServerConfig.getUrl(), e.getMessage());
+            }
+            catch (BadRequestException e) {
+                LOG.debug("Bad request while querying submodels from AAS server, query probably not supported {}: {}", aasServerConfig.getUrl(), e.getMessage());
+            }
             catch (Exception e) {
-                if (e instanceof FeignResponseException feignResponseException) {
-                    if (feignResponseException.getStatusCode() == 400) {
-                        LOG.debug("Bad request while querying submodels from AAS server, query probably not supported {}: {}", aasServerConfig.getUrl(), e.getMessage());
-                        continue;
-                    }
-                }
                 LOG.error("Error while querying submodels from AAS server {}: {}", aasServerConfig.getUrl(), e.getMessage());
             }
         }

@@ -13,6 +13,7 @@ Create config file "config.yml" and place in same folder as docker-compose.yml. 
 aas-servers:
   - name: "AASX Server 1"                           # choose as you like
     url: "https://example-1.com/aasx-server-1"      # base URL of AASX Server
+    api-version: V3_0                               # optional: AAS API version (V3_0 | V3_1 | V3_2), default V3_0; query and asset link search need V3_1+
     auth:
       auth-type: oauth2 | apikey
       # if oauth2:

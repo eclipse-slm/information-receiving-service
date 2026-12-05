@@ -1,5 +1,6 @@
 package org.eclipse.slm.irs.services.submodelregistry;
 
+import feign.RetryableException;
 import feign.codec.DecodeException;
 import org.eclipse.digitaltwin.aas4j.v3.model.SubmodelDescriptor;
 import org.eclipse.slm.aas.model.submodelregistry.exceptions.SubmodelDescriptorNotFoundException;
@@ -29,7 +30,7 @@ public class AggregatedSubmodelRegistryService implements SubmodelRegistryServic
         for (var aasServerConfig : aasServersConfig.getAasServers()) {
             try {
                 var registryClient = submodelRegistryClientFactory.create(aasServerConfig);
-                var submodelDescriptor = registryClient.getSubmodelDescriptor(submodelId);
+                var submodelDescriptor = registryClient.findSubmodelDescriptor(submodelId);
 
                 if (submodelDescriptor.isPresent()) {
                     if (submodelDescriptor.get().getId() == null) {
@@ -41,14 +42,12 @@ public class AggregatedSubmodelRegistryService implements SubmodelRegistryServic
             catch (DecodeException e) {
                 LOG.debug("Error deserializing submodel descriptor", e);
             }
+            catch (RetryableException e) {
+                LOG.error("Connection to AAS server '{}' failed or timed out: {}", aasServerConfig.getName(), e.getMessage());
+            }
             catch (Exception e) {
-                if (e.getMessage().contains("timed out")) {
-                    LOG.error("Connection to AAS server '{}' timed out", aasServerConfig.getName());
-                }
-                else {
-                    LOG.error("Error while getting Submodel Descriptor with id {} from AAS server {}: {}", submodelId, aasServerConfig.getUrl(), e.getMessage());
-                    LOG.error("Stacktrace: ", e);
-                }
+                LOG.error("Error while getting Submodel Descriptor with id {} from AAS server {}: {}", submodelId, aasServerConfig.getUrl(), e.getMessage());
+                LOG.error("Stacktrace: ", e);
             }
         }
 

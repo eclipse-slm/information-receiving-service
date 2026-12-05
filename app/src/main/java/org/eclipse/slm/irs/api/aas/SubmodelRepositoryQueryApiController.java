@@ -6,7 +6,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.eclipse.slm.aas.model.submodelrepository.responses.SubmodelQueryResult;
 import org.eclipse.slm.aas.repositories.api.submodels.SubmodelRepositoryQueryApi;
 import org.eclipse.slm.irs.services.submodelrepository.SubmodelRepositoryService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
@@ -27,8 +29,8 @@ public class SubmodelRepositoryQueryApiController implements SubmodelRepositoryQ
 
             var result = this.submodelRepositoryService.querySubmodels(limit, base64UrlEncodedCursor, queryMap);
             return result;
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+        } catch (JsonProcessingException | IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid query: " + e.getMessage(), e);
         }
     }
 

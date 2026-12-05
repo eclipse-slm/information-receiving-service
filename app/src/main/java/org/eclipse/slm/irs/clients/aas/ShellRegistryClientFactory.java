@@ -1,7 +1,8 @@
 package org.eclipse.slm.irs.clients.aas;
 
-import org.eclipse.slm.aas.clients.auth.AuthRequestInterceptor;
+import org.eclipse.slm.aas.clients.core.auth.AuthRequestInterceptor;
 import org.eclipse.slm.aas.clients.shellregistry.AasRegistryClient;
+import org.eclipse.slm.aas.core.version.ApiVersion;
 import org.eclipse.slm.irs.config.AasServersConfig;
 import org.springframework.stereotype.Component;
 
@@ -9,9 +10,11 @@ import org.springframework.stereotype.Component;
 public class ShellRegistryClientFactory extends AbstractAasClientFactory<AasRegistryClient> {
 
     @Override
-    protected AasRegistryClient createClient(String url, AuthRequestInterceptor authRequestInterceptor) {
-        var client = new AasRegistryClient(url, authRequestInterceptor);
-        return client;
+    protected AasRegistryClient createClient(String url, AuthRequestInterceptor authRequestInterceptor, ApiVersion apiVersion) {
+        return AasRegistryClient.builder(url)
+                .auth(authRequestInterceptor)
+                .apiVersion(apiVersion)
+                .build();
     }
 
     @Override

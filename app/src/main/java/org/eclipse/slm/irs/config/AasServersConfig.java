@@ -1,6 +1,7 @@
 package org.eclipse.slm.irs.config;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.eclipse.slm.aas.core.version.ApiVersion;
 
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,7 @@ public class AasServersConfig {
         private String url;
         private Map<AasServiceType, AasServiceConfig> serviceUrls = Map.of();
         private Auth auth;
+        private String apiVersion = "V3_0";
 
         public String getName() { return name; }
         public void setName(String name) { this.name = name; }
@@ -44,6 +46,29 @@ public class AasServersConfig {
 
         public Auth getAuth() { return auth; }
         public void setAuth(Auth auth) { this.auth = auth; }
+
+        /**
+         * The version of the AAS API the server speaks: {@code V3_0} (default), {@code V3_1} or {@code V3_2}, also
+         * written as {@code 3.0}, {@code V3.1}, ... Query and asset link search need V3.1 or later.
+         */
+        public String getApiVersion() { return apiVersion; }
+        public void setApiVersion(String apiVersion) { this.apiVersion = apiVersion; }
+
+        public ApiVersion resolveApiVersion() {
+            if (apiVersion == null || apiVersion.isBlank()) {
+                return ApiVersion.V3_0;
+            }
+            var normalized = apiVersion.trim().toUpperCase().replace('.', '_');
+            if (!normalized.startsWith("V")) {
+                normalized = "V" + normalized;
+            }
+            try {
+                return ApiVersion.valueOf(normalized);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Unsupported api-version '" + apiVersion + "' of AAS server '" + name
+                        + "', expected one of V3_0, V3_1, V3_2");
+            }
+        }
 
         public Map<AasServiceType, AasServiceConfig> getServiceUrls() { return serviceUrls; }
         public void setServiceUrls(Map<AasServiceType, AasServiceConfig> serviceUrls) { this.serviceUrls = serviceUrls; }
