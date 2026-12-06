@@ -1,4 +1,4 @@
-FastAPI~=0.115.12
+FastAPI~=0.165.1
 uvicorn[standard]~=0.34.0
 requests~=2.32.3
 requests-oauthlib==2.0.0
