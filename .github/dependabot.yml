@@ -4,7 +4,7 @@
 # Updates run on Saturday, so the merged changes are part of the weekly scheduled build on Sunday 22:00.
 version: 2
 updates:
-  - package-ecosystem: "pip"
+  - package-ecosystem: "maven"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -20,7 +20,7 @@ updates:
         applies-to: security-updates
         update-types: ["minor", "patch"]
   - package-ecosystem: "docker"
-    directory: "/docker"
+    directory: "/app"
     schedule:
       interval: "weekly"
       day: "saturday"
