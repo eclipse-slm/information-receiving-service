@@ -1,5 +1,5 @@
 FastAPI~=0.115.12
-uvicorn[standard]~=0.34.0
+uvicorn[standard]~=0.55.0
 requests~=2.32.3
 requests-oauthlib==2.0.0
 setuptools
