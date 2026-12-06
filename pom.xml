@@ -17,17 +17,17 @@
         <revision>2.0.0-SNAPSHOT</revision>
 
         <java.version>21</java.version>
-        <kotlin.version>2.4.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
         <spring.boot.version>4.2.0</spring.boot.version>
         <spring-cloud.version>2026.0.0</spring-cloud.version>
 
-        <maven.plugin.surefire.version>3.5.0</maven.plugin.surefire.version>
-        <maven.plugin.failsafe.version>3.5.0</maven.plugin.failsafe.version>
-        <maven.plugin.codehaus.exec.version>3.5.0</maven.plugin.codehaus.exec.version>
-        <maven.plugin.dockerfile.version>1.4.10</maven.plugin.dockerfile.version>
+        <maven.plugin.surefire.version>3.6.1</maven.plugin.surefire.version>
+        <maven.plugin.failsafe.version>3.6.1</maven.plugin.failsafe.version>
+        <maven.plugin.codehaus.exec.version>3.8.0</maven.plugin.codehaus.exec.version>
+        <maven.plugin.dockerfile.version>1.4.13</maven.plugin.dockerfile.version>
         <maven.plugin.spring.boot.version>${spring.boot.version}</maven.plugin.spring.boot.version>
-        <maven.plugin.apache.compiler.version>3.13.0</maven.plugin.apache.compiler.version>
-        <maven.plugin.apache.deploy.version>3.1.3</maven.plugin.apache.deploy.version>
+        <maven.plugin.apache.compiler.version>3.16.0</maven.plugin.apache.compiler.version>
+        <maven.plugin.apache.deploy.version>3.2.0</maven.plugin.apache.deploy.version>
 
         <springdoc.openapi.version>3.2.1</springdoc.openapi.version>
         <swagger.version>2.2.37</swagger.version>
@@ -113,7 +113,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-site-plugin</artifactId>
-                <version>3.12.1</version>
+                <version>3.22.0</version>
             </plugin>
             <!-- Deployment !-->
             <plugin>
@@ -208,7 +208,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
-                <version>1.2.7</version>
+                <version>1.10.1</version>
                 <configuration>
                     <updatePomFile>true</updatePomFile>
                 </configuration>
