@@ -8,7 +8,7 @@ typing_extensions~=4.12.2
 python-dateutil~=2.9.0.post0
 urllib3 >= 1.25.3, < 2.1.0
 python-dotenv~=1.1.0
-basyx-python-sdk==1.1.0
+basyx-python-sdk==2.2.0
 aas-python-http-client==1.0.3
 pycouchdb==1.17.1
 paho-mqtt==2.2.0
