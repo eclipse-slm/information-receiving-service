@@ -59,7 +59,7 @@ springdoc:
 ### Spring
 spring:
   application:
-    name: selfdescriptionservice
+    name: information_receiving_service
   main:
     allow-bean-definition-overriding: true
   ssl:
