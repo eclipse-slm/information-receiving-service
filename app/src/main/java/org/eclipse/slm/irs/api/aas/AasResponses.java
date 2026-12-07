@@ -47,7 +47,7 @@ final class AasResponses {
     private static String toJson(Object body) {
         try {
             return AasJson.mapper().writeValueAsString(body);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException("Could not write the response", e);
         }
     }
