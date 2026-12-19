@@ -21,15 +21,15 @@
         <spring.boot.version>4.2.0</spring.boot.version>
         <spring-cloud.version>2026.0.0</spring-cloud.version>
 
-        <maven.plugin.surefire.version>3.6.1</maven.plugin.surefire.version>
-        <maven.plugin.failsafe.version>3.6.1</maven.plugin.failsafe.version>
+        <maven.plugin.surefire.version>3.7.0</maven.plugin.surefire.version>
+        <maven.plugin.failsafe.version>3.7.0</maven.plugin.failsafe.version>
         <maven.plugin.codehaus.exec.version>3.8.0</maven.plugin.codehaus.exec.version>
         <maven.plugin.dockerfile.version>1.4.13</maven.plugin.dockerfile.version>
         <maven.plugin.spring.boot.version>${spring.boot.version}</maven.plugin.spring.boot.version>
         <maven.plugin.apache.compiler.version>3.16.0</maven.plugin.apache.compiler.version>
         <maven.plugin.apache.deploy.version>3.2.0</maven.plugin.apache.deploy.version>
 
-        <springdoc.openapi.version>3.2.1</springdoc.openapi.version>
+        <springdoc.openapi.version>3.3.0</springdoc.openapi.version>
         <swagger.version>3.0.0</swagger.version>
         <aas.sdk.version>2.0.0</aas.sdk.version>
         <mapstruct.version>1.6.3</mapstruct.version>
