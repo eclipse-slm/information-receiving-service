@@ -18,8 +18,8 @@
 
         <java.version>25</java.version>
         <kotlin.version>2.5.0</kotlin.version>
-        <spring.boot.version>4.2.0</spring.boot.version>
-        <spring-cloud.version>2026.0.0</spring-cloud.version>
+        <spring.boot.version>4.2.1</spring.boot.version>
+        <spring-cloud.version>2026.0.1</spring-cloud.version>
 
         <maven.plugin.surefire.version>3.7.0</maven.plugin.surefire.version>
         <maven.plugin.failsafe.version>3.7.0</maven.plugin.failsafe.version>
@@ -31,7 +31,7 @@
 
         <springdoc.openapi.version>3.3.0</springdoc.openapi.version>
         <swagger.version>3.0.0</swagger.version>
-        <aas.sdk.version>2.0.0</aas.sdk.version>
+        <aas.sdk.version>2.1.0</aas.sdk.version>
         <mapstruct.version>1.6.3</mapstruct.version>
 
         <docker.image.registry>ghcr.io/eclipse-slm/information-receiving-service</docker.image.registry>
